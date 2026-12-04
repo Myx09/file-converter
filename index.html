@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wandelbar – Dateien umwandeln im Browser</title>
+<meta name="description" content="Kostenloser Datei-Konverter für Bilder, Dokumente, Videos, Audio, Tabellen und 3D-Modelle. Alles läuft lokal im Browser – nichts wird hochgeladen.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f5d50'/%3E%3Cpath d='M18 26h24l-7-7M46 38H22l7 7' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M18 26h24l-7-7M46 38H22l7 7" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      Wandelbar
+    </div>
+    <span class="privacy">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      Nichts wird hochgeladen
+    </span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Dateien umwandeln.<br><em>Direkt in deinem Browser.</em></h1>
+    <p>Bilder, Dokumente, Videos, Audio, Tabellen und 3D-Modelle – kostenlos, ohne Anmeldung, ohne Upload. Deine Dateien bleiben auf deinem Gerät.</p>
+  </section>
+
+  <section id="drop" class="drop" tabindex="0" role="button" aria-label="Dateien auswählen">
+    <input id="file" type="file" multiple hidden>
+    <div class="drop-icon" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><path d="M24 32V10m0 0l-8 8m8-8l8 8M10 30v6a4 4 0 004 4h20a4 4 0 004-4v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <p class="drop-title">Dateien hierher ziehen</p>
+    <p class="drop-sub">oder <span class="link">vom Gerät auswählen</span> · mehrere gleichzeitig möglich</p>
+  </section>
+
+  <section id="jobs-section" class="jobs" hidden>
+    <div class="jobs-head">
+      <h2>Deine Dateien</h2>
+      <div class="actions">
+        <button id="clear" class="btn ghost" type="button">Liste leeren</button>
+        <button id="zip" class="btn ghost" type="button" disabled>Alle als ZIP</button>
+        <button id="start" class="btn primary" type="button">Alle umwandeln</button>
+      </div>
+    </div>
+    <ul id="jobs" class="job-list"></ul>
+  </section>
+
+  <details class="settings">
+    <summary>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      Einstellungen
+    </summary>
+    <div class="settings-grid">
+      <label class="field">
+        <span>Bildqualität (JPG/WEBP) <output id="q-out"></output></span>
+        <input type="range" min="50" max="100" step="1" data-setting="quality">
+      </label>
+      <label class="field">
+        <span>SVG-Auflösung</span>
+        <select data-setting="svgScale">
+          <option value="1">Originalgröße (1×)</option>
+          <option value="2">Doppelt (2×)</option>
+          <option value="4">Vierfach (4×)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>MP3-Qualität</span>
+        <select data-setting="mp3">
+          <option value="128">128 kbit/s – klein</option>
+          <option value="192">192 kbit/s – Standard</option>
+          <option value="256">256 kbit/s – hoch</option>
+          <option value="320">320 kbit/s – maximal</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>CSV-Trennzeichen</span>
+        <select data-setting="csvSep">
+          <option value=";">Semikolon ; (Excel Deutsch)</option>
+          <option value=",">Komma ,</option>
+          <option value="tab">Tabulator</option>
+        </select>
+      </label>
+      <label class="field check">
+        <input type="checkbox" data-setting="fastVideo">
+        <span>Videos schnell umpacken, wenn möglich<small>MOV/MKV werden ohne Neukodierung übernommen – viel schneller, gleiche Bildqualität.</small></span>
+      </label>
+    </div>
+  </details>
+
+  <section class="formats">
+    <h2>Was Wandelbar kann</h2>
+    <div id="formats" class="format-grid"></div>
+  </section>
+
+  <section class="faq">
+    <h2>Gut zu wissen</h2>
+    <div class="faq-grid">
+      <div>
+        <h3>Wirklich ohne Upload?</h3>
+        <p>Ja. Die Umwandlung läuft per JavaScript und WebAssembly auf deinem Gerät. Aus dem Netz werden nur die Werkzeuge geladen, nie deine Dateien.</p>
+      </div>
+      <div>
+        <h3>Warum dauern Videos länger?</h3>
+        <p>Beim ersten Video wird die Video-Engine (ca. 30&nbsp;MB) geladen, danach liegt sie im Cache. Neu kodieren ist im Browser langsamer als ein Desktop-Programm – für lange Videos am besten einen Laptop oder PC nutzen.</p>
+      </div>
+      <div>
+        <h3>Wie genau sind Dokumente?</h3>
+        <p>Text, Überschriften, Listen, Tabellen und Bilder werden übernommen. Komplexe Layouts (Spalten, Textfelder, exakte Schriften) können abweichen. Gescannte PDF-Seiten landen als Bild im Word-Dokument.</p>
+      </div>
+      <div>
+        <h3>Gibt es Grenzen?</h3>
+        <p>Der Browser hat begrenzten Arbeitsspeicher. Dateien bis einige hundert MB klappen meist gut, sehr große Videos können abbrechen.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    Wandelbar läuft vollständig in deinem Browser. Gebaut mit freien Open-Source-Bibliotheken:
+    ffmpeg.wasm, pdf.js, jsPDF, mammoth.js, SheetJS, JSZip, heic2any, three.js.
+  </div>
+</footer>
+
+<div id="drop-overlay" class="drop-overlay" hidden><div>Loslassen zum Hinzufügen</div></div>
+<noscript><p class="wrap">Wandelbar braucht JavaScript.</p></noscript>
+</body>
+</html>
