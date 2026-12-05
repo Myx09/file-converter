@@ -1225,6 +1225,7 @@ function updateJobsForTarget() {
   const to = targetEl.value;
   for (const job of jobs) {
     if (job.state === 'working' || job.state === 'queued') continue;
+    if (job.state === 'error' && job.errorTarget === to) continue;
     if (!Object.keys(job.converters).length) {
       setState(job, 'unsupported');
       job.status(UNSUPPORTED[job.e] || `.${job.e || '?'} files aren’t supported.`);
@@ -1284,7 +1285,8 @@ async function runJob(job, to) {
   } catch (err) {
     console.error(err);
     setState(job, 'error');
-    job.status('Error: ' + friendlyError(err));
+    job.errorTarget = to;
+    job.status(err instanceof ConsentError ? friendlyError(err) : 'Error: ' + friendlyError(err));
   }
   updateUI();
 }
