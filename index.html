@@ -142,8 +142,27 @@
   <div class="wrap">
     file-converter runs entirely in your browser. Built with free open-source libraries:
     ffmpeg.wasm, pdf.js, jsPDF, mammoth.js, SheetJS, JSZip, heic2any, three.js.
+    <div class="foot-links"><button id="consent-reset" class="linkbtn" type="button"></button></div>
   </div>
 </footer>
+
+<dialog id="consent" class="consent" aria-labelledby="consent-title">
+  <h2 id="consent-title">Load conversion tools?</h2>
+  <p>For this conversion, your browser needs to download a free open-source tool from a public server (CDN):</p>
+  <ul>
+    <li>cdn.jsdelivr.net</li>
+    <li>cdnjs.cloudflare.com</li>
+    <li>unpkg.com</li>
+    <li>cdn.sheetjs.com</li>
+  </ul>
+  <p>Like with any download, these servers can see your <strong>IP address</strong> and browser type. <strong>Your files are never sent anywhere</strong> – they stay on your device.</p>
+  <p class="consent-small">Some conversions (e.g. PNG → JPG, JSON → CSV) need no download and work without this.</p>
+  <label class="consent-remember"><input type="checkbox" id="consent-remember" checked> Remember my choice on this device</label>
+  <div class="consent-actions">
+    <button id="consent-no" class="btn ghost" type="button">Cancel</button>
+    <button id="consent-yes" class="btn primary" type="button">Allow &amp; convert</button>
+  </div>
+</dialog>
 
 <div id="drop-overlay" class="drop-overlay" hidden><div>Release to add files</div></div>
 <noscript><p class="wrap">file-converter needs JavaScript.</p></noscript>
