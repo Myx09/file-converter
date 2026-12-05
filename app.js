@@ -39,8 +39,48 @@ function bytesToB64(u8) {
   for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
   return btoa(s);
 }
+/* ------------------------------------------------------------------ consent
+   Before anything is loaded from a third-party server (CDN), the visitor is asked.
+   Conversions that need no external library never show the dialog. */
+const CONSENT_KEY = 'file-converter-cdn-consent';
+let consentGiven = false;
+try { consentGiven = localStorage.getItem(CONSENT_KEY) === 'yes'; } catch {}
+let consentPrompt = null;
+class ConsentError extends Error {}
+function ensureConsent() {
+  if (consentGiven) return Promise.resolve();
+  if (consentPrompt) return consentPrompt;
+  consentPrompt = new Promise((resolve, reject) => {
+    const dlg = document.getElementById('consent');
+    const remember = document.getElementById('consent-remember');
+    const finish = (ok) => {
+      dlg.removeEventListener('close', onClose);
+      if (dlg.open) dlg.close();
+      consentPrompt = null;
+      if (ok) {
+        consentGiven = true;
+        if (remember.checked) { try { localStorage.setItem(CONSENT_KEY, 'yes'); } catch {} }
+        resolve();
+      } else {
+        reject(new ConsentError('Cancelled – this conversion needs a tool from an external server. Click “Convert” again to choose.'));
+      }
+    };
+    const onClose = () => finish(false);
+    document.getElementById('consent-yes').onclick = () => finish(true);
+    document.getElementById('consent-no').onclick = () => finish(false);
+    dlg.addEventListener('close', onClose);
+    dlg.showModal();
+  });
+  return consentPrompt;
+}
+function revokeConsent() {
+  consentGiven = false;
+  try { localStorage.removeItem(CONSENT_KEY); } catch {}
+}
+
 const scriptCache = {};
-function loadScript(src) {
+async function loadScript(src) {
+  await ensureConsent();
   if (!scriptCache[src]) {
     scriptCache[src] = new Promise((resolve, reject) => {
       const s = document.createElement('script');
@@ -142,6 +182,7 @@ async function prepareSvg(file) {
 const fontCache = {};
 async function fetchB64(url) {
   if (fontCache[url]) return fontCache[url];
+  await ensureConsent();
   const r = await fetch(url);
   if (!r.ok) throw new Error('font');
   return (fontCache[url] = bytesToB64(new Uint8Array(await r.arrayBuffer())));
@@ -519,7 +560,9 @@ async function pdfToTxt(file, job) {
 /* ================================================================ FFMPEG */
 const FF = {
   worker: null, ready: null, pending: null, onProgress: null,
-  ensure() {
+  async ensure() {
+    if (this.ready) return this.ready;
+    await ensureConsent();
     if (this.ready) return this.ready;
     this.worker = new Worker('ffmpeg-worker.js');
     this.worker.onmessage = ({ data }) => {
@@ -976,6 +1019,7 @@ async function glbToGltf(file) {
 }
 
 async function modelToObj(file, kind) {
+  await ensureConsent();
   const THREE = await import('three');
   const { OBJExporter } = await import('three/addons/exporters/OBJExporter.js');
   const buf = await file.arrayBuffer();
@@ -1215,6 +1259,7 @@ function removeJob(job) {
 
 function friendlyError(err) {
   const m = String((err && err.message) || err || 'Unknown error');
+  if (err instanceof ConsentError) return m;
   if (/memory|allocation|RangeError/i.test(m)) return 'Not enough memory – the file is too large for the browser.';
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'A required tool could not be downloaded. Check your internet connection.';
   return m;
@@ -1407,6 +1452,14 @@ function init() {
     refreshTargets();
     updateUI();
   });
+  const resetBtn = $('#consent-reset');
+  const showConsentState = () => {
+    resetBtn.textContent = consentGiven ? 'Withdraw consent for external servers' : 'No consent given for external servers';
+    resetBtn.disabled = !consentGiven;
+  };
+  resetBtn.addEventListener('click', () => { revokeConsent(); showConsentState(); });
+  $('#consent-yes').addEventListener('click', () => setTimeout(showConsentState));
+  showConsentState();
   bindSettings();
   bindDrop();
   renderFormats();
