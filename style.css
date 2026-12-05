@@ -185,6 +185,21 @@ button, select, input { font: inherit; color: inherit; }
 
 .foot { margin-top: 56px; padding: 24px 0 36px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 
+.foot-links { margin-top: 10px; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 13px; }
+.linkbtn:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+
+/* Consent dialog */
+.consent { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--text); padding: 24px; width: min(460px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+.consent::backdrop { background: rgba(20, 18, 14, .45); }
+.consent h2 { margin: 0 0 10px; font-family: Georgia, "Times New Roman", serif; font-size: 22px; }
+.consent p { margin: 0 0 10px; font-size: 14.5px; }
+.consent ul { margin: 0 0 12px; padding-left: 20px; font-size: 14px; color: var(--muted); }
+.consent-small { color: var(--muted); font-size: 13px !important; }
+.consent-remember { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 14px 0 18px; }
+.consent-remember input { accent-color: var(--accent); width: 16px; height: 16px; }
+.consent-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
 @media (max-width: 640px) {
   .hero { padding-top: 32px; }
   .job { flex-wrap: wrap; }
